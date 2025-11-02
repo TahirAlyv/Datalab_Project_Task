@@ -1,0 +1,114 @@
+<h2>Statistika</h2>
+
+
+<h3>1) Aylıq gəlir</h3>
+<canvas id="monthlyChart" width="600" height="300"></canvas>
+<table border="1" cellpadding="6">
+<tr><th>Ay</th><th>Gəlir</th><th>Items</th></tr>
+{% for r in monthly %}
+<tr><td>{{ r.month|date:"Y-m" }}</td><td>{{ r.revenue }}</td><td>{{ r.items }}</td></tr>
+{% endfor %}
+</table>
+
+
+<h3>2) Rüb üzrə gəlir</h3>
+<canvas id="quarterlyChart" width="600" height="300"></canvas>
+<table border="1" cellpadding="6">
+<tr><th>Rüb</th><th>Gəlir</th><th>Orta qiymət</th></tr>
+{% for r in quarterly %}
+<tr><td>Q{{ r.q }}</td><td>{{ r.revenue }}</td><td>{{ r.avg_price }}</td></tr>
+{% endfor %}
+</table>
+
+
+<h3>3) Kateqoriya üzrə</h3>
+<canvas id="byCatChart" width="600" height="300"></canvas>
+<table border="1" cellpadding="6">
+<tr><th>Kateqoriya</th><th>Orta qiymət</th><th>Toplam stok</th></tr>
+{% for r in by_cat %}
+<tr><td>{{ r.category }}</td><td>{{ r.mean_price }}</td><td>{{ r.total_qty }}</td></tr>
+{% endfor %}
+</table>
+
+
+<h3>4) TOP SKU (Gəlir)</h3>
+<canvas id="topSkuChart" width="600" height="300"></canvas>
+<table border="1" cellpadding="6">
+<tr><th>SKU</th><th>Ad</th><th>Kateqoriya</th><th>Gəlir</th><th>Stok</th></tr>
+{% for r in top_sku %}
+<tr><td>{{ r.sku }}</td><td>{{ r.name }}</td><td>{{ r.category }}</td><td>{{ r.revenue }}</td><td>{{ r.qty }}</td></tr>
+{% endfor %}
+</table>
+
+
+<h3>5) Low Stock (≤5)</h3>
+<canvas id="lowStockChart" width="600" height="300"></canvas>
+<table border="1" cellpadding="6">
+<tr><th>SKU</th><th>Ad</th><th>Say</th></tr>
+{% for p in low_stock %}
+<tr><td>{{ p.sku }}</td><td>{{ p.name }}</td><td>{{ p.quantity }}</td></tr>
+{% endfor %}
+</table>
+
+<p><a href="{% url 'product_list' %}">Məhsullar</a></p>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+
+  const monthlyData = {
+    labels: [{% for r in monthly %}'{{ r.month|date:"Y-m" }}',{% endfor %}],
+    datasets: [{
+      label: 'Gəlir',
+      data: [{% for r in monthly %}{{ r.revenue }},{% endfor %}],
+      backgroundColor: 'rgba(54, 162, 235, 0.5)'
+    }]
+  };
+
+
+  const quarterlyData = {
+    labels: [{% for r in quarterly %}'Q{{ r.q }}',{% endfor %}],
+    datasets: [{
+      label: 'Gəlir',
+      data: [{% for r in quarterly %}{{ r.revenue }},{% endfor %}],
+      backgroundColor: 'rgba(255, 99, 132, 0.5)'
+    }]
+  };
+
+
+  const byCatData = {
+    labels: [{% for r in by_cat %}'{{ r.category }}',{% endfor %}],
+    datasets: [{
+      label: 'Toplam stok',
+      data: [{% for r in by_cat %}{{ r.total_qty }},{% endfor %}],
+      backgroundColor: 'rgba(75, 192, 192, 0.5)'
+    }]
+  };
+
+
+  const topSkuData = {
+    labels: [{% for r in top_sku %}'{{ r.sku }}',{% endfor %}],
+    datasets: [{
+      label: 'Gəlir',
+      data: [{% for r in top_sku %}{{ r.revenue }},{% endfor %}],
+      backgroundColor: 'rgba(153, 102, 255, 0.5)'
+    }]
+  };
+
+
+  const lowStockData = {
+    labels: [{% for p in low_stock %}'{{ p.sku }}',{% endfor %}],
+    datasets: [{
+      label: 'Say',
+      data: [{% for p in low_stock %}{{ p.quantity }},{% endfor %}],
+      backgroundColor: 'rgba(255, 159, 64, 0.5)'
+    }]
+  };
+
+
+  new Chart(document.getElementById('monthlyChart'), { type: 'bar', data: monthlyData });
+  new Chart(document.getElementById('quarterlyChart'), { type: 'bar', data: quarterlyData });
+  new Chart(document.getElementById('byCatChart'), { type: 'bar', data: byCatData });
+  new Chart(document.getElementById('topSkuChart'), { type: 'bar', data: topSkuData });
+  new Chart(document.getElementById('lowStockChart'), { type: 'bar', data: lowStockData });
+</script>
